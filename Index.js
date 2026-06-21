@@ -51,3 +51,84 @@ app.get("/estudiantes/:id", (req, res) => {
 
   res.json(estudiante);
 });
+
+// POST
+app.post("/estudiantes", (req, res) => {
+
+  const { nombre, correo, nota } = req.body;
+
+  if (!nombre || !correo || nota === undefined) {
+    return res.status(400).json({
+      mensaje: "Todos los campos son obligatorios"
+    });
+  }
+
+  const nuevoEstudiante = {
+    id: estudiantes.length + 1,
+    nombre,
+    correo,
+    nota
+  };
+
+  estudiantes.push(nuevoEstudiante);
+
+  res.status(201).json({
+    mensaje: "Estudiante agregado",
+    estudiante: nuevoEstudiante
+  });
+
+});
+
+// PUT
+app.put("/estudiantes/:id", (req, res) => {
+
+  const id = parseInt(req.params.id);
+
+  const estudiante = estudiantes.find(
+    e => e.id === id
+  );
+
+  if (!estudiante) {
+    return res.status(404).json({
+      mensaje: "Estudiante no encontrado"
+    });
+  }
+
+  const { nombre, correo, nota } = req.body;
+
+  estudiante.nombre = nombre || estudiante.nombre;
+  estudiante.correo = correo || estudiante.correo;
+  estudiante.nota = nota || estudiante.nota;
+
+  res.status(200).json({
+    mensaje: "Estudiante actualizado",
+    estudiante
+  });
+
+});
+
+// DELETE
+app.delete("/estudiantes/:id", (req, res) => {
+
+  const id = parseInt(req.params.id);
+
+  const indice = estudiantes.findIndex(
+    e => e.id === id
+  );
+
+  if (indice === -1) {
+    return res.status(404).json({
+      mensaje: "Estudiante no encontrado"
+    });
+  }
+
+  estudiantes.splice(indice, 1);
+
+  res.status(200).json({
+    mensaje: "Estudiante eliminado"
+  });
+
+});
+
+
+
